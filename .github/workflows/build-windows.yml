@@ -1,0 +1,32 @@
+name: Build Windows EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pandas fpdf2 xlrd openpyxl qrcode
+
+      - name: Build EXE
+        run: pyinstaller --onefile --noconsole --icon pepeIcon.ico --hidden-import xlrd --hidden-import openpyxl --hidden-import pandas --hidden-import fpdf --hidden-import qrcode --collect-submodules pandas smartstore_label_print.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartstore_label_print-windows
+          path: dist/smartstore_label_print.exe
+          if-no-files-found: error
